@@ -59,7 +59,7 @@
     <application
         android:label="@string/app_name"
         android:icon="@drawable/ic_arch"
-        android:banner="@drawable/banner"
+        android:banner="@drawable/afnon_recent_banner"
         android:theme="@style/Theme.Afnon"
         android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security"
@@ -169,6 +169,18 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/remote_keys" />
+        </service>
+        <service
+            android:name=".StockHomeRedirect"
+            android:label="Afnon Home redirect"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/stock_home_redirect" />
         </service>
     </application>
 </manifest>

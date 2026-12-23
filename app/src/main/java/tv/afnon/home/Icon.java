@@ -9,7 +9,7 @@ import android.view.View;
 /** Stroke icons on a 24px grid in the current colour, so they follow focus (README: Iconography). */
 final class Icon extends View {
     static final int WIFI = 0, GEAR = 1, COMPASS = 2, BELL = 3, BACK = 4, STAR = 5, MIHRAB = 6, RADIO = 7, PLAY = 8, STOP = 9, MOON = 10,
-        INPUT = 11, NIGHT = 12, SUN = 13;
+        INPUT = 11, NIGHT = 12, SUN = 13, APPS = 14;
 
     private int kind;
     private final float strokeOn24;
@@ -148,6 +148,14 @@ final class Icon extends View {
             c.drawLine(12 * k, 7 * k, 12 * k, 13.5f * k, p);
             c.drawLine(9 * k, 10.5f * k, 12 * k, 13.5f * k, p);
             c.drawLine(15 * k, 10.5f * k, 12 * k, 13.5f * k, p);
+        } else if (kind == APPS) {
+            for (int row = 0; row < 2; row++) {
+                for (int column = 0; column < 2; column++) {
+                    float left = (3 + column * 10) * k;
+                    float top = (3 + row * 10) * k;
+                    c.drawRoundRect(left, top, left + 8 * k, top + 8 * k, 1.7f * k, 1.7f * k, p);
+                }
+            }
         } else if (kind == BACK) {
             // M15 5l-7 7 7 7: points to the start side, so it mirrors in Arabic.
             boolean flip = getLayoutDirection() == LAYOUT_DIRECTION_RTL;

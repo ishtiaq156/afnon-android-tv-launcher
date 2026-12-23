@@ -204,6 +204,7 @@ final class Prefs {
         new City("albany", "ألباني، نيويورك", "Albany, NY", "الولايات المتحدة", "United States", 42.6526, -73.7562, NA),
         new City("chicago", "شيكاغو", "Chicago", "الولايات المتحدة", "United States", 41.8781, -87.6298, NA),
         new City("dallas", "دالاس", "Dallas", "الولايات المتحدة", "United States", 32.7767, -96.7970, NA),
+        new City("roanoke-tx", "رونوك، تكساس", "Roanoke, TX", "الولايات المتحدة", "United States", 32.97300, -97.29096, NA),
         new City("houston", "هيوستن", "Houston", "الولايات المتحدة", "United States", 29.7604, -95.3698, NA),
         new City("losangeles", "لوس أنجلوس", "Los Angeles", "الولايات المتحدة", "United States", 34.0522, -118.2437, NA),
         new City("toronto", "تورونتو", "Toronto", "كندا", "Canada", 43.6532, -79.3832, NA),

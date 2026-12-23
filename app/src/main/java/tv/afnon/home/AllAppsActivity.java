@@ -4,14 +4,13 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -28,7 +27,9 @@ import java.util.List;
 public class AllAppsActivity extends Screen {
 
     private static final int COLS = 5, VISIBLE_ROWS = 3;
-    private static final float GRID_TOP = 200, TILE_H = 168, GAP = 32;
+    private static final float GRID_TOP = 200, GAP = 32;
+    private static final float TILE_W = (1728 - (COLS - 1) * GAP) / COLS;
+    private static final float TILE_H = TILE_W * 9f / 16f;
     private static final int BACK_BTN = -2, CHIP = -3, NONE = -1;
 
     private final List<FocusTile> tiles = new ArrayList<>();
@@ -114,11 +115,10 @@ public class AllAppsActivity extends Screen {
         chip.setOnFocusChangeListener((v, has) -> { if (has) info(t.today(), t.hintOk(t.today())); });
         placeEnd(chip, 96, 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
 
-        float w = (1728 - (COLS - 1) * GAP) / COLS;
         for (int i = 0; i < apps.size(); i++) {
-            FocusTile tile = appTile(apps.get(i), i);
+            FocusTile tile = appTile(apps.get(i));
             tiles.add(tile);
-            placeTile(tile, 96 + (i % COLS) * (w + GAP), GRID_TOP + (i / COLS) * (TILE_H + GAP), w, TILE_H);
+            placeTile(tile, 96 + (i % COLS) * (TILE_W + GAP), GRID_TOP + (i / COLS) * (TILE_H + GAP), TILE_W, TILE_H);
         }
 
         // Info bar: the focused app on the start side, key hints on the end side.
@@ -160,51 +160,39 @@ public class AllAppsActivity extends Screen {
         focusTile(start);
     }
 
-    private FocusTile appTile(String pkg, int index) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_TILE);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(Ui.ipx(24), Ui.ipx(22), Ui.ipx(24), Ui.ipx(22));
+    private FocusTile appTile(String pkg) {
+        FocusTile tile = new FocusTile(this, Tokens.RADIUS_TILE);
+        Drawable banner = Apps.homeBanner(this, pkg);
+        Drawable icon = banner == null ? Apps.homeIcon(this, pkg) : null;
+        View artwork = Apps.tileArtwork(this, banner, icon, Tokens.RADIUS_TILE, TILE_H);
+        tile.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
 
-        FrameLayout top = new FrameLayout(this);
-        FrameLayout mono = new FrameLayout(this);
-        ImageView icon = new ImageView(this);
-        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        Apps.showIcon(icon, Apps.icon(this, pkg));
-        mono.addView(icon, new FrameLayout.LayoutParams(Ui.ipx(40), Ui.ipx(40), Gravity.CENTER));
-        top.addView(mono, new FrameLayout.LayoutParams(Ui.ipx(56), Ui.ipx(56), Gravity.START | Gravity.TOP));
-        int favAt = favs.indexOf(pkg);
-        Icon star = null;
-        if (favAt >= 0) {
-            star = new Icon(this, Icon.STAR, 2f);
-            star.setContentDescription(t.favourite());
-            top.addView(star, new FrameLayout.LayoutParams(Ui.ipx(26), Ui.ipx(26), Gravity.END | Gravity.TOP));
-        }
         String name = Apps.name(this, t, pkg);
-        TextView label = text(ui500, 26, Tokens.PLASTER_100);
-        label.setText(name);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(56)));
-        col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        col.addView(label, new LinearLayout.LayoutParams(-1, -2));
-        b.addView(col, new FrameLayout.LayoutParams(-1, -1));
-
-        final Icon starIcon = star;
-        b.setLook(f -> {
-            int fg = f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100;
-            label.setTextColor(fg);
-            if (starIcon != null) starIcon.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
-            GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(Ui.px(14));
-            g.setColor(f ? Tokens.LAPIS_900 : Tokens.LAPIS_700);
-            mono.setBackground(g);
+        int favAt = favs.indexOf(pkg);
+        String note = favAt >= 0 ? t.favNote(favAt + 1) : t.notFav();
+        if (favAt >= 0) {
+            FrameLayout badge = new FrameLayout(this);
+            badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            GradientDrawable background = new GradientDrawable();
+            background.setShape(GradientDrawable.OVAL);
+            background.setColor(Tokens.LAPIS_900);
+            badge.setBackground(background);
+            Icon star = new Icon(this, Icon.STAR, 2f);
+            star.setColor(Tokens.GOLD_400);
+            int starSize = Ui.ipx(23);
+            badge.addView(star, new FrameLayout.LayoutParams(starSize, starSize, Gravity.CENTER));
+            int badgeSize = Ui.ipx(36);
+            FrameLayout.LayoutParams badgePosition = new FrameLayout.LayoutParams(badgeSize, badgeSize, Gravity.END | Gravity.TOP);
+            badgePosition.setMarginEnd(Ui.ipx(12));
+            badgePosition.topMargin = Ui.ipx(12);
+            tile.addView(badge, badgePosition);
+        }
+        tile.setContentDescription(name + " · " + note);
+        tile.setOnClickListener(v -> Apps.launch(this, pkg));
+        tile.setOnFocusChangeListener((v, has) -> {
+            if (has) info(name, note);
         });
-        b.setOnClickListener(v -> Apps.launch(this, pkg));
-        b.setOnFocusChangeListener((v, has) -> {
-            if (has) info(name, favAt >= 0 ? t.favNote(favAt + 1) : t.notFav());
-        });
-        return b;
+        return tile;
     }
 
     private void info(String name, String note) {

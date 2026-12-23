@@ -5,10 +5,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import java.text.Collator;
@@ -27,6 +37,7 @@ final class Apps {
     private Apps() {}
 
     static final int FAVOURITE_SLOTS = 4;
+    private static final String TIZENTUBE = "io.gh.reisxd.tizentube.cobalt";
 
     private static final String[] DEFAULT_FAVOURITES = {
         "com.google.android.youtube.tv", "net.mbc.shahidTV", "dev.ctv.tv", "com.tcl.browser"};
@@ -185,11 +196,50 @@ final class Apps {
 
     static Drawable icon(Context c, String pkg) {
         if (pkg == null) return null;
+        if (TIZENTUBE.equals(pkg)) return c.getDrawable(R.drawable.tizentube_youtube_icon);
         try {
             return c.getPackageManager().getApplicationIcon(pkg);
         } catch (PackageManager.NameNotFoundException e) {
             return null;
         }
+    }
+
+    /** Loads genuine landscape TV artwork when the package publishes a banner. */
+    static Drawable homeBanner(Context c, String pkg) {
+        if (TIZENTUBE.equals(pkg)) return c.getDrawable(R.drawable.tizentube_youtube_banner);
+        PackageManager pm = c.getPackageManager();
+        try {
+            Intent launch = pm.getLeanbackLaunchIntentForPackage(pkg);
+            ResolveInfo entry = launch == null ? null : pm.resolveActivity(launch, 0);
+            int resourceId = entry == null ? pm.getApplicationInfo(pkg, 0).banner : entry.activityInfo.getBannerResource();
+            if (resourceId != 0) {
+                Resources resources = pm.getResourcesForApplication(pkg);
+                Drawable banner = resources.getDrawableForDensity(resourceId, DisplayMetrics.DENSITY_XXXHIGH, null);
+                if (banner.getIntrinsicHeight() > 0 && banner.getIntrinsicWidth() >= 1.4f * banner.getIntrinsicHeight()) {
+                    return banner;
+                }
+            }
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
+            // Packages without drawable landscape artwork use their icon on a wide tile.
+        }
+        return null;
+    }
+
+    /** Loads the app's own launcher artwork at TV tile size, retaining vector and adaptive drawables. */
+    static Drawable homeIcon(Context c, String pkg) {
+        PackageManager pm = c.getPackageManager();
+        try {
+            Intent launch = launchIntent(c, pkg);
+            ResolveInfo entry = launch == null ? null : pm.resolveActivity(launch, 0);
+            int resourceId = entry == null ? pm.getApplicationInfo(pkg, 0).icon : entry.getIconResource();
+            if (resourceId != 0) {
+                Resources resources = pm.getResourcesForApplication(pkg);
+                return resources.getDrawableForDensity(resourceId, DisplayMetrics.DENSITY_XXXHIGH, null);
+            }
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
+            // Use the package manager's usual icon when no higher-density entry is available.
+        }
+        return icon(c, pkg);
     }
 
     /**
@@ -201,6 +251,73 @@ final class Apps {
         if (d == null) return;
         v.setImageDrawable(d);
         if (Tokens.night) v.setColorFilter(Tokens.APP_ICON_TINT, PorterDuff.Mode.MULTIPLY);
+    }
+
+    /** Shared landscape artwork for Home and All apps. */
+    static View tileArtwork(Context c, Drawable banner, Drawable icon, float radius, float height) {
+        FrameLayout artwork = new FrameLayout(c);
+        artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        GradientDrawable backdrop = new GradientDrawable();
+        backdrop.setCornerRadius(Ui.px(radius));
+        artwork.setBackground(backdrop);
+        artwork.setClipToOutline(true);
+
+        ImageView image = new ImageView(c);
+        if (banner != null) {
+            backdrop.setColor(Tokens.LAPIS_800);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            showIcon(image, banner);
+            artwork.addView(image, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            int brand = artworkColor(icon);
+            backdrop.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+            backdrop.setColors(new int[] {blendBackdrop(brand, 0.31f), blendBackdrop(brand, 0.14f)});
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            showIcon(image, icon);
+            int size = Ui.ipx(height * 0.71f);
+            artwork.addView(image, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        }
+        return artwork;
+    }
+
+    /** Samples the icon in a small bitmap to give packages without a banner their own landscape backdrop. */
+    private static int artworkColor(Drawable icon) {
+        if (icon == null) return Tokens.LAPIS_800;
+        final int size = 12;
+        Bitmap sample = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Rect previousBounds = new Rect(icon.getBounds());
+        int[] colors = new int[size * size];
+        try {
+            icon.setBounds(0, 0, size, size);
+            icon.draw(new Canvas(sample));
+            sample.getPixels(colors, 0, size, 0, 0, size, size);
+        } catch (IllegalArgumentException ignored) {
+            // A hardware-backed icon can still render in the tile, but cannot be sampled in software.
+            return Tokens.LAPIS_800;
+        } finally {
+            icon.setBounds(previousBounds);
+            sample.recycle();
+        }
+
+        int r = 0, g = 0, b = 0, pixels = 0;
+        for (int color : colors) {
+            if (Color.alpha(color) < 128) continue;
+            r += Color.red(color);
+            g += Color.green(color);
+            b += Color.blue(color);
+            pixels++;
+        }
+        if (pixels == 0) return Tokens.LAPIS_800;
+        return Color.rgb(r / pixels, g / pixels, b / pixels);
+    }
+
+    private static int blendBackdrop(int brand, float strength) {
+        if (Tokens.night) strength *= 0.6f;
+        int ground = Tokens.LAPIS_800;
+        return Color.rgb(
+            Math.round(Color.red(ground) + (Color.red(brand) - Color.red(ground)) * strength),
+            Math.round(Color.green(ground) + (Color.green(brand) - Color.green(ground)) * strength),
+            Math.round(Color.blue(ground) + (Color.blue(brand) - Color.blue(ground)) * strength));
     }
 
     /** Opens the app's TV entry, or its phone-style one; back at its main screen, not wherever it was left. */

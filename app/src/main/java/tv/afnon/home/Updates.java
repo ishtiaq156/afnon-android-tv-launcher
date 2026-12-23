@@ -34,7 +34,7 @@ final class Updates {
     /** Why the last step failed: GitHub unreachable, the download broke, or Android refused the install. */
     static final int OFFLINE = 0, DOWNLOAD = 1, REFUSED = 2;
 
-    private static final String REPO = "egyjs/afnon-android-tv-launcher";
+    private static final String REPO = "ishtiaq156/afnon-android-tv-launcher";
     private static final String LATEST_URL = "https://github.com/" + REPO + "/releases/latest";
 
     private static final Handler main = new Handler(Looper.getMainLooper());

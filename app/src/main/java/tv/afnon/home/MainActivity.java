@@ -29,7 +29,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -78,6 +77,7 @@ public class MainActivity extends Screen {
     private List<String> favApps, moreApps;
     private int appCount;
     private final java.util.Map<String, Drawable> icons = new java.util.HashMap<>();
+    private final java.util.Map<String, Drawable> banners = new java.util.HashMap<>();
     private final java.util.Map<String, String> names = new java.util.HashMap<>();
     private boolean sameApps;
     /** The reminder card (design/Home.dc.html, mode "approach") and the prayer it is for. */
@@ -219,6 +219,7 @@ public class MainActivity extends Screen {
             appCount = Apps.installed(this).size();
             builtApps = appsKey();
             icons.clear();
+            banners.clear();
             names.clear();
         }
         sameApps = false;
@@ -293,7 +294,7 @@ public class MainActivity extends Screen {
         place(fav, Tokens.COURT_X, LABEL_ABOVE_FAV, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         float fw = (Tokens.COURT_W - 3 * 24) / 4f;
         for (int i = 0; i < 4; i++) {
-            nodes[F0 + i] = favouriteTile(i < favApps.size() ? favApps.get(i) : null, F0 + i, Tokens.COURT_X + i * (fw + 24), 520, fw);
+            nodes[F0 + i] = appTile(i < favApps.size() ? favApps.get(i) : null, F0 + i, Tokens.COURT_X + i * (fw + 24), 520, fw, true);
         }
 
         TextView more = caps(text(ui400, 22, Tokens.MIST_400));
@@ -301,7 +302,7 @@ public class MainActivity extends Screen {
         place(more, Tokens.COURT_X, LABEL_ABOVE_MORE, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         float mw = (Tokens.COURT_W - 5 * 20) / 6f;
         for (int i = 0; i < 5; i++) {
-            nodes[M0 + i] = moreTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, Tokens.COURT_X + i * (mw + 20), 764, mw);
+            nodes[M0 + i] = appTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, Tokens.COURT_X + i * (mw + 20), 764, mw, false);
         }
         nodes[ALL] = allAppsTile(Tokens.COURT_X + 5 * (mw + 20), 764, mw);
 
@@ -436,29 +437,23 @@ public class MainActivity extends Screen {
         return b;
     }
 
-    private View favouriteTile(String pkg, int node, float x, float y, float w) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_TILE);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(Ui.ipx(24), Ui.ipx(22), Ui.ipx(24), Ui.ipx(22));
-        ImageView icon = new ImageView(this);
-        icon.setScaleType(ImageView.ScaleType.FIT_START);
-        if (!icons.containsKey(pkg)) icons.put(pkg, Apps.icon(this, pkg));
-        Apps.showIcon(icon, icons.get(pkg));
+    private View appTile(String pkg, int node, float x, float y, float w, boolean favourite) {
+        float radius = favourite ? Tokens.RADIUS_TILE : Tokens.RADIUS_CELL;
+        float height = w * 9f / 16f;
+        FocusTile tile = new FocusTile(this, radius);
         String name = appName(pkg);
-        TextView label = text(ui500, Apps.isLatin(name) ? 28 : 30, Tokens.PLASTER_100);
-        label.setText(name);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(48), Ui.ipx(48)));
-        col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        col.addView(label, new LinearLayout.LayoutParams(-1, -2));
-        b.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
-        b.setOnClickListener(v -> { if (pkg != null) Apps.launch(this, pkg); });
+        if (pkg != null) {
+            if (!banners.containsKey(pkg)) banners.put(pkg, Apps.homeBanner(this, pkg));
+            Drawable banner = banners.get(pkg);
+            if (banner == null && !icons.containsKey(pkg)) icons.put(pkg, Apps.homeIcon(this, pkg));
+            View artwork = Apps.tileArtwork(this, banner, icons.get(pkg), radius, height);
+            tile.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
+            tile.setContentDescription(name);
+            tile.setOnClickListener(v -> Apps.launch(this, pkg));
+        }
         nodeLabel[node] = name;
-        placeTile(b, x, y, w, 150);
-        return b;
+        placeTile(tile, x, y, w, height);
+        return tile;
     }
 
     private String appName(String pkg) {
@@ -467,37 +462,19 @@ public class MainActivity extends Screen {
         return names.get(pkg);
     }
 
-    private View moreTile(String pkg, int node, float x, float y, float w) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_CELL);
-        String name = appName(pkg);
-        TextView label = text(ui400, 22, Tokens.PLASTER_100);
-        label.setText(name);
-        label.setMaxLines(2);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        label.setPadding(Ui.ipx(18), Ui.ipx(18), Ui.ipx(18), Ui.ipx(18));
-        label.setGravity(Gravity.BOTTOM | Gravity.START);
-        b.addView(label, new FrameLayout.LayoutParams(-1, -1));
-        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
-        b.setOnClickListener(v -> { if (pkg != null) Apps.launch(this, pkg); });
-        nodeLabel[node] = name;
-        placeTile(b, x, y, w, 112);
-        return b;
-    }
-
     private View allAppsTile(float x, float y, float w) {
-        FocusTile b = new FocusTile(this, Tokens.RADIUS_CELL);
-        b.setRest(0, Tokens.LINE_DASH, 2).setDashed();
-        TextView label = text(ui400, 22, Tokens.PLASTER_100);
-        // Two lines: the dashed tile is too narrow for "All apps · N" on one.
-        label.setText(t.all(appCount));
-        label.setPadding(Ui.ipx(12), Ui.ipx(18), Ui.ipx(12), Ui.ipx(18));
-        label.setGravity(Gravity.BOTTOM | Gravity.START);
-        b.addView(label, new FrameLayout.LayoutParams(-1, -1));
-        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
-        b.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
+        FocusTile tile = new FocusTile(this, Tokens.RADIUS_CELL);
+        tile.setRest(0, Tokens.LINE_DASH, 2).setDashed();
+        Icon icon = new Icon(this, Icon.APPS, 1.6f);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int size = Ui.ipx(48);
+        tile.addView(icon, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        tile.setLook(focused -> icon.setColor(focused ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
+        tile.setContentDescription(t.all(appCount));
+        tile.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
         nodeLabel[ALL] = t.allTitle();
-        placeTile(b, x, y, w, 112);
-        return b;
+        placeTile(tile, x, y, w, w * 9f / 16f);
+        return tile;
     }
 
     // ---------------------------------------------------------------- live content

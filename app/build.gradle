@@ -10,8 +10,8 @@ android {
         applicationId 'tv.afnon.home'
         minSdk 26
         targetSdk 34
-        versionCode 16
-        versionName '0.10'
+        versionCode 21
+        versionName '0.10-local.6'
     }
 
     compileOptions {
