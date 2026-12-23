@@ -1,6 +1,6 @@
 # TCL QM6K Pro maintenance
 
-This public fork is based on [Afnon](https://github.com/egyjs/afnon-android-tv-launcher). The `tcl-custom` branch is the maintained TCL line; `upstream` tracks the original project. The installed TCL build is `0.10-local.6` (version code 21), based on upstream v0.10.
+This public fork is based on [Afnon](https://github.com/egyjs/afnon-android-tv-launcher). The `tcl-custom` branch is the maintained TCL line; `upstream` tracks the original project. Build `0.10-local.7` (version code 22) includes upstream main through December 22, 2026, after the v0.10 release.
 
 ## TCL additions
 
@@ -10,6 +10,7 @@ This public fork is based on [Afnon](https://github.com/egyjs/afnon-android-tv-l
 - Adds **Afnon Home redirect**, an accessibility service that opens Afnon when TCL's enabled stock Google TV Home activity appears. The stock launcher and Google's setup app remain enabled for recovery and saved Wi-Fi.
 - Points **Settings → Device → Afnon updates** at this repository. The updater expects the latest GitHub release to contain `afnon.apk`.
 - Includes upstream v0.10's hold-OK uninstall action in All apps.
+- Includes current upstream changes through December 22, 2026: colour themes, up to six favourites and the icons-only option, American English dates for US cities, and Quran verses with English translation in the screensaver.
 
 ## Build and signing
 

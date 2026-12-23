@@ -16,7 +16,7 @@ Arabic first (RTL) and English · Offline prayer times for 245 cities · 16 adha
 
 ## TCL QM6K Pro fork
 
-This public fork is maintained for a TCL 75QM6K Pro (Google TV, Android 14). It follows upstream Afnon v0.10 and keeps the TV-specific work: Roanoke, TX prayer times, wide app artwork, TizenTube's YouTube artwork, a TCL Recent banner, the Home button redirect, and the Afnon updater pointed at this repository. It also includes upstream v0.10's hold-OK uninstall action in All apps.
+This public fork is maintained for a TCL 75QM6K Pro (Google TV, Android 14). It includes upstream v0.10 and the upstream main changes available on December 22, 2026: color themes, up to six favourites with an icons-only option, and the newer screensaver and US English updates. It keeps the TCL work too: Roanoke, TX prayer times, wide app artwork, TizenTube's YouTube artwork, a TCL Recent banner, the Home button redirect, and the Afnon updater pointed at this repository.
 
 The TV's **Settings → Device → Afnon updates** checks this repository's latest GitHub release and downloads the release asset named `afnon.apk`. The APK is signed with the owner's local key. Android will only accept future in-place updates signed with that same key; the keystore is deliberately not stored in this public repository. See [TCL maintenance notes](docs/tcl-qm6k-maintenance.md) before building or publishing an update.
 
@@ -57,6 +57,17 @@ Afnon started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv):
 | **Friday.** Jumu'ah replaces Dhuhr, with a Surat al-Kahf reminder. | **Ramadan.** Iftar and suhoor take over the countdown. |
 | ![All apps](docs/screenshots/all-apps.png) | ![Settings, radio section](docs/screenshots/settings-radio.png) |
 | **All apps.** Every launchable app. Hold OK to put one in favourites or uninstall it. | **Settings on the TV.** Prayer times, reminders and adhan, radio, display and language. |
+| ![Six favourites](docs/screenshots/favourites-six.png) | ![Favourites as icons only](docs/screenshots/favourites-icons.png) |
+| **Six favourites.** Four to six, all in view; the tiles narrow to fit. | **Icons only.** Settings → Display; the focused app's name is in the hints. |
+
+![American and British English on Home](docs/screenshots/english-us.png)
+
+**English by city.** A city in the US (top) gets American spelling and dates; anywhere else (bottom), British.
+
+![Home in each colour scheme](docs/screenshots/colours.png)
+
+**Colours.** Settings → Display → Colours: lapis (the default), emerald, deep emerald, turquoise, burgundy, plum
+and kiswa black, with the same gold and text; the last is burgundy in Arabic.
 
 ## Features
 
@@ -96,10 +107,19 @@ Afnon started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv):
 - **Inputs.** A round button on Home, beside the night-mode button, opens the TV's input menu, as the Source button
   does, for remotes without one. Where the TV has no menu of its own, Afnon lists the sources itself:
   TV channels (the built-in receiver) first, then the HDMI ports.
+- **Favourites.** Four to six apps first on Home, all in view, the tiles narrowing to fit. Add, remove and
+  reorder them from All apps (hold OK), and show them as icons only in Settings → Display.
 - **Arabic and English.** RTL and LTR layouts. Language follows the TV or is set in Afnon. Digits
-  are Arabic-Indic or Latin.
+  are Arabic-Indic or Latin. English follows your city: American spelling and dates ("Favorites",
+  "December 21, 2026") for a city in the US, British everywhere else.
 - **Night mode.** Calmer, dimmer, warmer colours on every screen, from the moon button beside Home's Settings
   gear or Settings → Display.
+- **Colours.** Settings → Display → Colours: lapis (the default), emerald, deep emerald, turquoise, burgundy,
+  plum or kiswa black on every screen, with the same gold and text. Night mode keeps its own colours.
+- **Quran on the screensaver.** Settings → Display → Screensaver shows the Quran's verses one after another instead
+  of the next prayer, first surah to last or in the order of revelation, carrying on from where it stopped or from a
+  surah you pick, or one verse a day. With the Saheeh International translation in English, and a line with the time
+  and the next prayer (which can be turned off).
 - **Light on the TV.** Plain Java and Views, with no AndroidX, Kotlin or Compose. No blur, no
   video, no shadows. It runs smoothly on a 1.8 GB TV.
 
@@ -143,7 +163,7 @@ on an Android phone (8 or later) on the same Wi-Fi as the TV, open it and follow
 3. **Install.** The latest `afnon.apk` from this repo's releases (skipped when the TV already has it), then the
    steps in [`tools/setup-steps.txt`](tools/setup-steps.txt) at that release's tag, the same file
    `tools/install.sh` runs.
-4. **Make it yours.** The city and prayer settings, the four favourites (with the TV's own app icons) and a
+4. **Make it yours.** The city and prayer settings, up to six favourites (with the TV's own app icons) and a
    cleanup: ads, tracking and preloaded apps, turned off (never uninstalled) from
    [`tools/clean-catalog.tsv`](tools/clean-catalog.tsv), with an undo.
 
@@ -205,11 +225,11 @@ in Developer options, revoke the USB debugging authorisations, reboot, and check
 
 | I want to… | Do this |
 |---|---|
-| Change favourites | All apps → hold **OK** on an app → *Put in favourites instead of…* |
+| Change favourites | All apps → hold **OK** on an app → *Add to favourites* (up to six) or *Put in favourites instead of…* |
 | Uninstall an app | All apps → hold **OK** on it → *Uninstall*, then confirm (apps you installed only) |
 | Change city, method, adhan voice, radio options | The remote's **Settings** button, or the gear on Home |
 | Point a remote button at another app | Edit the table at the top of `RemoteKeys.java`, then `bash tools/install.sh` |
-| Change colours or the star pattern | `afnon-mihrab/tokens.json` (and `tokens.night.json` for night mode), then `npm run tokens` in `site/`; `Ui.starLattice` |
+| Change colours or the star pattern | `afnon-mihrab/tokens.json` (and `tokens.night.json` for night mode, `tokens.themes.json` for the other colour schemes), then `npm run tokens` in `site/`; `Ui.starLattice` |
 | Disable a stock app | `bash tools/disable.sh <package>` (reversible; logged to `state/disabled.log`) |
 | Re-enable an app | `bash tools/enable.sh <package>`, or on the TV: Settings → Apps → See all apps → Show system apps → the app → Enable |
 | Go back to stock | `bash tools/restore.sh`, then reboot. Re-enables everything in the log, restores home, screensaver and sleep timer, and uninstalls Afnon. |
@@ -283,6 +303,7 @@ app/src/main/java/tv/afnon/home/
   SettingsActivity    On-TV settings (prayer, reminders, radio, display, network, device)
   NowActivity         The call to prayer
   AfnonDream          Screensaver
+  Mushaf              The Quran's verses for it (Tanzil's text, in assets/quran)
   PrayerWatch         Reminders, banner and the call, run inside the accessibility service
   RemoteKeys          Remote button mapping
   TclKeys             The same buttons through TCL's own remapping, so held keys still repeat
@@ -340,6 +361,9 @@ docs/screenshots/     the images above, all from the real TV
   the Saudi Broadcasting Authority's Holy Quran Radio and Nida Al-Islam Radio; and
   [mp3quran.net](https://mp3quran.net)'s reciter channels, each via its own public stream. Afnon is not
   affiliated with any of them.
+- The screensaver's verses: [Tanzil](https://tanzil.net) Quran text (CC BY 3.0), unchanged, and Saheeh International's
+  English translation, which `tools/fetch-translation.sh` downloads from Tanzil (non-commercial use only, so it isn't in
+  the source) and the release APK includes with this credit.
 - Fonts: [Amiri](https://github.com/aliftype/amiri), [Alexandria](https://fonts.google.com/specimen/Alexandria)
   and [Marcellus](https://fonts.google.com/specimen/Marcellus), all under the SIL Open Font Licence.
   See [THIRD_PARTY.md](THIRD_PARTY.md).

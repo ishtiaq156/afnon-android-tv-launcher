@@ -4,6 +4,46 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+### Added
+- Settings → Display → **Colours**: lapis (as before, the default), emerald, deep emerald, turquoise, burgundy,
+  plum or kiswa black on every screen, each with a sample of its colours in the list. Only the ground, surfaces
+  and grey-blue text change; gold, plaster text and the calligraphy stay. Each keeps the lightness of the lapis
+  colour it replaces, so text keeps its contrast, and the star lattice is a little stronger where gold shows less
+  on the ground, so it stands out as on lapis. Night mode keeps its own palette over any of them. The web preview
+  has the same row.
+- `afnon-mihrab/tokens.themes.json`: the schemes, as overrides of `tokens.json` like `tokens.night.json`.
+  `npm run tokens` puts each into `Tokens.java` (`Tokens.use(theme, night)`, `Tokens.THEMES`) and the site's
+  CSS (`.tv[data-theme]`).
+- American English when the city in Location is in the United States: favorites and colors, and dates as
+  "December 21, 2026". Elsewhere English stays British, as before. Settings switches as soon as the city changes.
+- Settings → Display → **Screensaver**: the Quran's verses instead of the next prayer (which stays the default),
+  one after another from the first surah to the last or in the order of revelation, round to the start at the end.
+  Each order carries on from the last verse it showed, or starts from a surah picked from a list. Each verse is in
+  Amiri as large as fits, with its reference and, in English, the Saheeh International translation, stays as long as
+  it takes to read (20 s to 2 min) and has a spot of its own, so nothing burns in. **Time and next prayer under the
+  verse** can be turned off.
+- **Verse of the day** in the same list: one verse all day, the next one tomorrow, by the TV's date alone. It moves to
+  a new spot every minute.
+- The Quran text is Tanzil's (`assets/quran/quran-simple.txt`, CC BY 3.0, never edited), with its surah names and
+  order of revelation in `Mushaf`. The translation isn't in the source (Tanzil: non-commercial use only):
+  `tools/fetch-translation.sh` downloads it, from `install.sh` and the release steps in `gh.md`. Without it the
+  verses show in Arabic only.
+- Up to six favourites, all on Home at once. All apps' hold-OK menu has **Add to favourites** (while there are
+  fewer than six) and, on a favourite when there are more than four, **Remove from favourites**. Home's row fits
+  the number chosen: four look exactly as before, five or six share the same width with narrower tiles, and the
+  header's buttons go down to (and come back up from) the row's second, next-to-last and last tile.
+- Settings → Display: **Favourites as icons only**. Each favourite shows its icon alone, larger; the focused app's
+  name is in the key hints, and every favourite tile has the app's name for TalkBack.
+- Phone installer: **Your favourites** offers up to six on a TV with this release (four on older ones), and keeps
+  the five or six already chosen on the TV.
+
+### Fixed
+- Today & Qibla: the next-prayer name and countdown in the arch, and the key hints, sit exactly where Home has
+  them, so they no longer jump when you open the screen and go back.
+
+### Changed
+- `SetupProvider.API` 2: `apps` rows' `fav` is 0–5 and `favourites` takes up to six packages.
+
 ## [0.10] - 2026-12-11
 
 ### Added
