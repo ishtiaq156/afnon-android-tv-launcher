@@ -8,11 +8,17 @@
 
 Arabic first (RTL) and English · Offline prayer times for 245 cities · 16 adhan voices · Qibla · 19 Quran radio stations and reciters
 
-**[⬇ Download the APK](https://github.com/egyjs/afnon-android-tv-launcher/releases/latest/download/afnon.apk)** · [Releases](https://github.com/egyjs/afnon-android-tv-launcher/releases) · **[Try it in your browser](https://egyjs.github.io/afnon-android-tv-launcher/)**
+**[⬇ Download the TCL build](https://github.com/ishtiaq156/afnon-android-tv-launcher/releases/latest/download/afnon.apk)** · [TCL fork releases](https://github.com/ishtiaq156/afnon-android-tv-launcher/releases) · [Upstream releases](https://github.com/egyjs/afnon-android-tv-launcher/releases) · **[Try it in your browser](https://egyjs.github.io/afnon-android-tv-launcher/)**
 
 ![Afnon home screen in Arabic](docs/screenshots/home-ar.png)
 
 </div>
+
+## TCL QM6K Pro fork
+
+This public fork is maintained for a TCL 75QM6K Pro (Google TV, Android 14). It follows upstream Afnon v0.10 and keeps the TV-specific work: Roanoke, TX prayer times, wide app artwork, TizenTube's YouTube artwork, a TCL Recent banner, the Home button redirect, and the Afnon updater pointed at this repository. It also includes upstream v0.10's hold-OK uninstall action in All apps.
+
+The TV's **Settings → Device → Afnon updates** checks this repository's latest GitHub release and downloads the release asset named `afnon.apk`. The APK is signed with the owner's local key. Android will only accept future in-place updates signed with that same key; the keystore is deliberately not stored in this public repository. See [TCL maintenance notes](docs/tcl-qm6k-maintenance.md) before building or publishing an update.
 
 > إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا · النساء ١٠٣
 >
